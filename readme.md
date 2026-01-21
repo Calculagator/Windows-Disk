@@ -102,8 +102,6 @@ dism /Unmount-Image /MountDir:WinMount /Commit
 
 Rufus flashes from an ISO, so after servicing the files you need to rebuild one.
 
-### Option A: Use oscdimg (comes with Windows ADK)
-
 Install **Windows ADK** (Deployment Tools) if you don't have it:
 https://learn.microsoft.com/en-us/windows-hardware/get-started/adk-install
 
