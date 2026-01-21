@@ -269,13 +269,13 @@ $efiFile = Join-Path $isoContentDir "efi\microsoft\boot\efisys.bin"
 
 # Build the oscdimg command
 # Paths need to be quoted in case they contain spaces
-$bootData = "2#p0,e,b`"$bootFile`"#pEF,e,b`"$efiFile`""
+$bootData = '2#p0,e,b"{0}"#pEF,e,b"{1}"' -f $bootFile, $efiFile
+$argList = '-m -o -u2 -udfver102 -bootdata:{0} "{1}" "{2}"' -f $bootData, $isoContentDir, $OutputIso
 
 Write-Info "Running oscdimg..."
-$oscdimgCmd = "& `"$oscdimgPath`" -m -o -u2 -udfver102 -bootdata:$bootData `"$isoContentDir`" `"$OutputIso`""
-Invoke-Expression $oscdimgCmd
+$proc = Start-Process -FilePath $oscdimgPath -ArgumentList $argList -Wait -NoNewWindow -PassThru
 
-if ($LASTEXITCODE -ne 0) {
+if ($proc.ExitCode -ne 0) {
     Write-Err "Failed to create ISO"
     exit 1
 }
