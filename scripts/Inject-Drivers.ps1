@@ -72,11 +72,11 @@ function Test-Oscdimg {
 # MAIN SCRIPT
 # ============================================================================
 
-Write-Host "`n" -NoNewline
-Write-Host "╔══════════════════════════════════════════════════════════════╗" -ForegroundColor Magenta
-Write-Host "║        Windows ISO Driver Injection Script                   ║" -ForegroundColor Magenta
-Write-Host "║        Slipstream drivers into Windows Setup                 ║" -ForegroundColor Magenta
-Write-Host "╚══════════════════════════════════════════════════════════════╝" -ForegroundColor Magenta
+Write-Host ""
+Write-Host "================================================================" -ForegroundColor Magenta
+Write-Host "        Windows ISO Driver Injection Script                    " -ForegroundColor Magenta
+Write-Host "        Slipstream drivers into Windows Setup                  " -ForegroundColor Magenta
+Write-Host "================================================================" -ForegroundColor Magenta
 
 # Check for oscdimg first
 Write-Step "Checking prerequisites..."
@@ -188,11 +188,11 @@ $wimInfo -split "`n" | ForEach-Object {
     }
 }
 
-Write-Host "`n" -NoNewline
-Write-Host "┌─────────────────────────────────────────────────────────────┐" -ForegroundColor Yellow
-Write-Host "│  Which edition index do you want to inject drivers into?   │" -ForegroundColor Yellow
-Write-Host "│  (Look for 'Pro Education' or 'Education' above)           │" -ForegroundColor Yellow
-Write-Host "└─────────────────────────────────────────────────────────────┘" -ForegroundColor Yellow
+Write-Host ""
+Write-Host "--------------------------------------------------------------" -ForegroundColor Yellow
+Write-Host "  Which edition index do you want to inject drivers into?    " -ForegroundColor Yellow
+Write-Host "  (Look for 'Pro Education' or 'Education' above)            " -ForegroundColor Yellow
+Write-Host "--------------------------------------------------------------" -ForegroundColor Yellow
 
 do {
     $selectedIndex = Read-Host "Enter index number (available: $($indices -join ', '))"
@@ -298,11 +298,12 @@ if ($cleanup -ne 'n' -and $cleanup -ne 'N') {
 # ============================================================================
 # DONE
 # ============================================================================
-Write-Host "`n" -NoNewline
-Write-Host "╔══════════════════════════════════════════════════════════════╗" -ForegroundColor Green
-Write-Host "║                        COMPLETE!                             ║" -ForegroundColor Green
-Write-Host "╚══════════════════════════════════════════════════════════════╝" -ForegroundColor Green
-Write-Host "`n    Your driver-injected ISO is ready at:" -ForegroundColor White
+Write-Host ""
+Write-Host "================================================================" -ForegroundColor Green
+Write-Host "                        COMPLETE!                               " -ForegroundColor Green
+Write-Host "================================================================" -ForegroundColor Green
+Write-Host ""
+Write-Host "    Your driver-injected ISO is ready at:" -ForegroundColor White
 Write-Host "    $OutputIso" -ForegroundColor Cyan
 Write-Host "`n    Next steps:" -ForegroundColor White
 Write-Host "    1. Open Rufus" -ForegroundColor Gray
