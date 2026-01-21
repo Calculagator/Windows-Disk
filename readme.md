@@ -115,9 +115,57 @@ $efi  = "$src\efi\microsoft\boot\efisys.bin"
 oscdimg -m -o -u2 -udfver102 -bootdata:2#p0,e,b"$boot"#pEF,e,b"$efi" $src $dst
 ```
 
-## 9 FLash and choose Rufus options
+## 9 Flash and choose Rufus options
 - In Rufus, select the updated ISO you created.
 - Options to choose are tricky:
 	- If you NEED to use old hardware, you can remove hardware requirements.
 	- Leave requirement for online MS account.
+
+---
+
+## Automated Script (Optional)
+
+Instead of manually running steps 4-8, you can use the included PowerShell script to automate the entire process.
+
+### Download/Copy the script
+
+Place `Inject-Drivers.ps1` from the `scripts` folder onto your reference machine.
+
+### Unblock the script (required for downloaded files)
+
+Windows blocks scripts downloaded from the internet. Run this to unblock it:
+
+```powershell
+Unblock-File -Path .\Inject-Drivers.ps1
+```
+
+### Set execution policy (if needed)
+
+If you haven't allowed PowerShell scripts before, temporarily allow them for this session:
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
+```
+
+### Run the script
+
+Run as Administrator in Windows Terminal:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Inject-Drivers.ps1
+```
+
+Or with explicit paths:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Inject-Drivers.ps1 -IsoPath "C:\Users\You\Downloads\Win11_25H2.iso" -OutputIso "C:\Users\You\Downloads\Win11_WithDrivers.iso"
+```
+
+The script will:
+1. Check for Windows ADK (oscdimg)
+2. Open a file picker to select your Windows ISO
+3. Export drivers from the current machine
+4. Show available Windows editions and prompt you to select one
+5. Inject drivers into both `install.wim` and `boot.wim`
+6. Rebuild the ISO ready for Rufus
 
