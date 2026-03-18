@@ -1,171 +1,93 @@
-### How to Create a JCPS Windows Install Disk (with drivers injected)
+### Windows Install Disk with HP Manageability Driver Packs
 
-This guide builds a Windows install USB and injects the currently-installed drivers from a reference machine into the Windows setup image.
+1. Build one Windows install disk.
+2. Create a `drivers` folder on the disk.
+3. Add one subfolder per model inside `drivers`.
+4. Put the installer script in the root `drivers` folder.
+5. After Windows first boot, run the script and pass the model folder name.
 
-Assumptions:
-- You are building a Windows 11 (ex: 25H2) Home/Pro/Education ISO (English US).
-- Target edition is **Pro Education** (sometimes referred to as “Education Pro”).
-- You have a “reference” machine of the same/similar model as the devices you’ll image.
-- You must have at least a 16gb drive for the installer - USB HDD is recommended
+## Adult Ed Current Models:
 
-Important notes:
-- Run commands in **Windows Terminal (Admin)**.
-- Start by navigating to your home folder so relative paths work:
-  ```powershell
-  cd $HOME
-  ```
+- HP ProBook 640 G5
+- HP ProBook 440 G9
+- HP EliteBook 660 G11
 
-## 1) Get Rufus
+## Prerequisites
 
-- Download Rufus: https://github.com/pbatard/rufus
-	- JCPS sometimes blocks functionality you will need.
-	- Make sure Rufus can do online updates.
-	- You can still write a disk without the extra stuff, but manual downloads/bypass steps may be required.
-	- Enable “List USB Hard Drives” if you’re writing to a USB HDD.
+- Rufus: https://github.com/pbatard/rufus
+- HP Manageability Driver Packs
+- - 440 G9 Win 25h2 https://ftp.hp.com/pub/softpaq/sp155001-155500/sp155186.exe
+-  - 660 G11 Win 25h2 https://ftp.hp.com/pub/softpaq/sp170001-170500/sp170165.exe
+-  - 640 G5 Win10 21h1 https://ftp.hp.com/pub/softpaq/sp114001-114500/sp114135.exe 
 
-## 2) Download Windows
+**You may want to try out - HP Image Assistant (HPIA): https://ftp.ext.hp.com/pub/caps-softpaq/cmit/HPIA.html**
 
-- Download Windows ISO - I'm using 25H2 Home/Pro/Edu in English US
+## Build the Base Install Disk
 
-## 3) Prepare the reference machine
+1. Download the Windows ISO.
+2. Flash it to USB using Rufus.
 
-- Use a reference machine that matches the target models as closely as possible.
-- Run Windows Update until fully current.
-- Install any vendor driver packs/tools you normally use (Dell Command Update / Lenovo Vantage / HP Image Assistant), then reboot.
+## Prepare Model Driver Packs
 
-## 4) Export currently-installed drivers (reference machine)
+Brows to the newly created install disk. You should see the installer and related files.
+- Create a new folder `drivers`
+- Inside the `drivers` folder, create subfolders for each model
+- - 640g5
+- - 440g9
+- - 660g11 
+For each supported model:
 
-Create a folder and export drivers from the running OS:
+1. Extract each driver pack into that model's respective folder.
+2. Verify the extracted tree contains `.inf` files.
+3. Repeat for each supported model folder.
 
-PowerShell (recommended):
-```powershell
-mkdir ExportedDrivers
-dism /online /export-driver /destination:ExportedDrivers
-```
+The installer script recursively installs all `.inf` files it finds under the selected model's folder.
 
-Result: `ExportedDrivers` folder now contains `.inf` driver folders.
+## First-Boot Installation Process (Technician)
 
-## 5 Copy ISO contents to a working folder
+After Windows setup completes and you reach desktop:
 
-1. Double-click the ISO in your Downloads folder to mount it (Windows assigns a drive letter automatically, e.g. `D:`).
-2. Copy everything to a working folder (replace `D:` with your mounted drive letter):
-
-```powershell
-xcopy D:\* WinISO /E /H /I
-```
-
-3. Right-click the mounted drive in Explorer → **Eject** when done.
-
-## 6 Find the correct image index (Pro Education / Education)
+1. Open an elevated PowerShell window (Run as Administrator).
+2. Run the script from the USB and pass the model folder name:
 
 ```powershell
-dism /Get-WimInfo /WimFile:WinISO\sources\install.wim
+powershell -ExecutionPolicy Bypass -File "E:\drivers\Install-HPDriverPack.ps1" 440g9
 ```
 
-Look for a “Name” that matches your target edition, typically one of:
-- `Windows 11 Education`
-- `Windows 11 Pro Education`
-
-Record the **Index** number for the edition you want.
-
-## 7 Mount the images and inject drivers
-
-We inject drivers into **both** `install.wim` (the OS) and `boot.wim` (Windows Setup / PE) so hardware is recognized during install and after first boot.
-
-### 7.1 Inject into install.wim
-
-Replace index with your Pro Education/Education index from step 6:
-```powershell
-mkdir WinMount
-dism /Mount-Image /ImageFile:WinISO\sources\install.wim /Index:6 /MountDir:WinMount
-dism /Image:WinMount /Add-Driver /Driver:ExportedDrivers /Recurse
-dism /Unmount-Image /MountDir:WinMount /Commit
-```
-Note: exporting only one index produces a single-edition `install.wim` (often desirable for deployment). If you want to keep all editions, export each index.
-
-### 7.2 Inject into boot.wim
-
-`boot.wim` typically has two indexes (1 = Windows PE, 2 = Windows Setup). Inject into **both**:
+If you are already in the `drivers` folder:
 
 ```powershell
-dism /Mount-Image /ImageFile:WinISO\sources\boot.wim /Index:1 /MountDir:WinMount
-dism /Image:WinMount /Add-Driver /Driver:ExportedDrivers /Recurse
-dism /Unmount-Image /MountDir:WinMount /Commit
-
-dism /Mount-Image /ImageFile:WinISO\sources\boot.wim /Index:2 /MountDir:WinMount
-dism /Image:WinMount /Add-Driver /Driver:ExportedDrivers /Recurse
-dism /Unmount-Image /MountDir:WinMount /Commit
+.\Install-HPDriverPack.ps1 440g9
 ```
 
+3. Wait for completion summary.
+4. Reboot when the run completes.
 
-## 8 Build an updated ISO (so Rufus can flash it)
+The script writes:
+- a transcript log
+- a CSV per-INF result log
 
-Rufus flashes from an ISO, so after servicing the files you need to rebuild one.
+Both logs are saved in the `drivers` folder with a timestamp in the filename.
 
-Install **Windows ADK** (Deployment Tools) if you don't have it:
-https://learn.microsoft.com/en-us/windows-hardware/get-started/adk-install
+## Script Usage
 
-Then run:
-```powershell
-$src = "WinISO"
-$dst = "$HOME\Downloads\Win11_WithDrivers.iso"
-$boot = "$src\boot\etfsboot.com"
-$efi  = "$src\efi\microsoft\boot\efisys.bin"
-
-oscdimg -m -o -u2 -udfver102 -bootdata:2#p0,e,b"$boot"#pEF,e,b"$efi" $src $dst
-```
-
-## 9 Flash and choose Rufus options
-- In Rufus, select the updated ISO you created.
-- Options to choose are tricky:
-	- If you NEED to use old hardware, you can remove hardware requirements.
-	- Leave requirement for online MS account.
-
----
-
-## Automated Script (Optional)
-
-Instead of manually running steps 4-8, you can use the included PowerShell script to automate the entire process.
-
-### Download/Copy the script
-
-Place `Inject-Drivers.ps1` from the `scripts` folder onto your reference machine.
-
-### Unblock the script (required for downloaded files)
-
-Windows blocks scripts downloaded from the internet. Run this to unblock it:
+The script only needs one argument: the model folder name.
 
 ```powershell
-Unblock-File -Path .\Inject-Drivers.ps1
+powershell -ExecutionPolicy Bypass -File "E:\drivers\Install-HPDriverPack.ps1" 440g9
 ```
 
-### Set execution policy (if needed)
+## Validation Checklist
 
-If you haven't allowed PowerShell scripts before, temporarily allow them for this session:
+- USB boots and installs Windows normally.
+- `drivers\640g5`, `drivers\440g9`, and `drivers\660g11` folders are present.
+- Installer script can run as admin from USB.
+- Correct model folder can be passed to the script.
+- Script logs are created in the `drivers` folder.
+- Device state is stable after install and reboot (Wi-Fi, touchpad/input, chipset-class devices).
 
-```powershell
-Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
-```
+## Current and Legacy Scripts
 
-### Run the script
-
-Run as Administrator in Windows Terminal:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\Inject-Drivers.ps1
-```
-
-Or with explicit paths:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\Inject-Drivers.ps1 -IsoPath "C:\Users\You\Downloads\Win11_25H2.iso" -OutputIso "C:\Users\You\Downloads\Win11_WithDrivers.iso"
-```
-
-The script will:
-1. Check for Windows ADK (oscdimg)
-2. Open a file picker to select your Windows ISO
-3. Export drivers from the current machine
-4. Show available Windows editions and prompt you to select one
-5. Inject drivers into both `install.wim` and `boot.wim`
-6. Rebuild the ISO ready for Rufus
+- `scripts/Install-HPDriverPack.ps1`: current first-boot installer workflow.
+- `scripts/Install-HPSoftPaqs.ps1`: previous SoftPaq workflow retained for reference.
 
