@@ -74,7 +74,7 @@ Both logs are saved in the `drivers` folder with a timestamp in the filename.
 The script only needs one argument: the model folder name.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "E:\drivers\Install-HPDriverPack.ps1" 440g9
+powershell -ExecutionPolicy Bypass -File "D:\drivers\Install-HPDriverPack.ps1" 440g9
 ```
 
 ## Validation Checklist
