@@ -12,6 +12,17 @@
 - HP ProBook 440 G9
 - HP EliteBook 660 G11
 
+## Hardware Check
+We've found genuine hardware errors on at least one of these machines. They will pass CPU tests and RAM tests, but when combined, they crash reliably.
+Here's how to test:
+- flash SystemRescue to a 2gb or more USB drive https://www.system-rescue.org/
+- F9 boot to usb on machine to test.
+- Run ```bash -c 'while true; do date; sleep 1; done' &
+stress-ng --cpu 0 --vm 2 --vm-bytes 70% --io 2 --timeout 600 ```
+That will run a cpu/ram stress test on all cores for 10 minutes and show a timer.
+-If that passes the issue is likely with the drivers/image. If it fails, make a warranty claim on the hardware.
+
+
 ## Prerequisites
 
 - Rufus: https://github.com/pbatard/rufus
